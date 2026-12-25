@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zytic | Site tour</title>
+  <link rel="icon" href="./favicon.svg">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; color: #292727; background: #dacebb; font: 600 13px Arial, sans-serif; overflow: hidden; }
+    main { display: grid; place-items: center; position: fixed; inset: 0 0 28px; overflow: hidden; }
+    #stage { position: absolute; width: 1440px; height: 940px; pointer-events: none; transform: scale(0); }
+    iframe { width: 100%; height: 100%; border: 0; background: white; }
+    #cursor { position: absolute; top: 0; left: 0; width: 26px; height: 30px; filter: drop-shadow(1px 2px 2px #0004); }
+    nav { position: fixed; inset: auto 0 0; height: max(56px, 6vh); display: flex; gap: 12px; align-items: center; justify-content: center; }
+    button, a { min-height: 44px; display: inline-flex; padding: 0 12px; align-items: center; justify-content: center; font: inherit; color: inherit; border: 0; background: none; cursor: pointer; text-decoration: none; }
+    a { gap: 7px; }
+    button:hover, a:hover { text-decoration: underline; }
+    button { width: 70px; }
+    progress { appearance: none; width: min(30vw, 270px); height: 3px; border: 0; background: #29272730; }
+    progress::-webkit-progress-bar { background: transparent; }
+    progress::-webkit-progress-value { background: #292727; }
+    progress::-moz-progress-bar { background: #292727; }
+    @media (orientation: portrait) { main { bottom: 0; } nav { bottom: max(8px, 50dvh - 38vw - 55px); } }
+  </style>
+</head>
+<body>
+  <main aria-label="Animated preview of the Zytic homepage">
+    <div id="stage">
+      <iframe title="Zytic homepage preview" src="./" tabindex="-1" inert></iframe>
+      <svg id="cursor" viewBox="0 0 22 25" aria-hidden="true">
+        <path d="M2 2 20 14 12 15 16 22 12 24 8 16 2 21Z" stroke="white" stroke-width="1.3" fill="#181718"/>
+      </svg>
+    </div>
+  </main>
+  <nav aria-label="Tour controls">
+    <button id="play" disabled>Play</button>
+    <progress max="24" value="0" aria-label="Tour progress"></progress>
+    <a href="./">Explore site <span aria-hidden="true">↗</span></a>
+  </nav>
+  <script src="./tour.js"></script>
+</body>
+</html>
