@@ -25,7 +25,7 @@ async function init() {
   const style = doc.createElement('style');
   style.textContent = `
     html { scrollbar-width: none; }
-    html::-webkit-scrollbar, .showcase .tag, .showcase .controls, .estimate .tag { display: none; }
+    html::-webkit-scrollbar, .loader, .showcase .tag, .showcase .controls, .estimate .tag { display: none; }
     .mast.scrolled:not(.inverse) { background: #fffaf130; }
     .offerings { padding-top: 118px; }
     .services-grid { margin-top: 52px; }
