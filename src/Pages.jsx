@@ -1,0 +1,273 @@
+import { useEffect, useId, useState } from 'react';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import { ArrowUpRight, Plus } from 'lucide-react';
+import Cal, { getCalApi } from '@calcom/embed-react';
+import { asset, services, projects, email, calendar } from './catalog';
+import { AGENCY_PLAYBOOKS, CONTACT_BUDGET_OPTIONS, CONTACT_SERVICE_OPTIONS } from './data/pagesContent';
+import { PROCESS_STEPS, HERO_CONTENT } from './data/homeContent';
+import { Checks, Dialog, Metrics, More, Reader, SectionTitle } from './ui';
+import { Estimate } from './Results';
+import Toolkit from './Toolkit';
+
+function Intro({ tag, title, description, children }) {
+  return <section className="intro">
+    <span className="tag">{tag}</span>
+    <h1>{title}</h1>
+    <p>{description}</p>
+    {children}
+  </section>;
+}
+
+function AgencyFit() {
+  const [params] = useSearchParams();
+  const [selected, select] = useState(AGENCY_PLAYBOOKS[0]);
+  useEffect(() => {
+    select(AGENCY_PLAYBOOKS.find(agency => agency.id === params.get('agency')) || AGENCY_PLAYBOOKS[0]);
+  }, [params]);
+  return <section id="agency-fit" className="agency-fit wrap">
+    <SectionTitle tag="Agency fit">What kind of agency<br /> do you run?</SectionTitle>
+    <div className="filters">{AGENCY_PLAYBOOKS.map(agency =>
+      <Link key={agency.id} className="pill outline" to={'/services?agency=' + agency.id + '#agency-fit'}
+        aria-current={selected === agency ? 'true' : undefined}>{agency.label}</Link>)}</div>
+    <article className="plan" key={selected.id}>
+      <div><h3>{selected.headline}</h3><p>{selected.summary}</p></div>
+      <div><Checks items={selected.stackBuilt} />
+        <More to={'/contact?service=' + selected.serviceIds[0]}>Talk through this plan</More>
+      </div>
+    </article>
+  </section>;
+}
+
+export function Services() {
+  return <>
+    <Intro tag="What we do" title={<>Software and design<br /> for your agency.</>}
+      description="From your first client dashboard to a complete SaaS product, choose the design and engineering help you need.">
+      <div className="filters">
+        {services.map(s => <Link className="pill outline" key={s.id} to={'/services#' + s.id}>{s.title}</Link>)}
+        <Link className="pill outline" to="/services#agency-fit">Agency fit</Link>
+      </div>
+    </Intro>
+    <div className="wrap">
+      {services.map(service => <section className="detail" key={service.id} id={service.id} data-reveal>
+        <img src={service.image} loading="lazy" alt="" />
+        <div>
+          <span className="tag">{service.timeline}</span>
+          <h2>{service.title}</h2>
+          <p>{service.description}</p>
+          <Checks items={service.deliverables} />
+          <Metrics items={service.outcomes} />
+          <Link className="pill green" to={'/contact?service=' + service.id}>Discuss this service</Link>
+        </div>
+      </section>)}
+    </div>
+    <AgencyFit />
+    <Estimate />
+  </>;
+}
+
+export function Work() {
+  const [category, filter] = useState('All');
+  const [study, open] = useState(null);
+  const items = projects.filter(p => category === 'All' || p.category === category);
+  return <div className="portfolio">
+    <div className="portfolio-inner wrap">
+      <header className="portfolio-head">
+        <h1>Selected work<span>.</span></h1>
+        <p>Explore the software and brand systems we build for agencies, from the first client approval to the next booked call.</p>
+      </header>
+      <div className="portfolio-bar">
+        <div className="filters" role="group" aria-label="Filter projects">{['All', ...new Set(projects.map(s => s.category))].map(cat =>
+          <button className="pill outline" key={cat} aria-pressed={category === cat} onClick={() => filter(cat)}>{cat}</button>)}</div>
+        <span className="portfolio-count" role="status">{items.length} {items.length === 1 ? 'project' : 'projects'}</span>
+      </div>
+      <section className="work-list" aria-label="Case studies">
+        {items.map((p, index) => <article className={'study-card' + (index === 0 ? ' lead-study' : '')} key={p.id}>
+          <div className="study-visual"><img src={p.image} alt="" loading={index === 0 ? 'eager' : 'lazy'} /></div>
+          <div className="study-copy">
+            <span className="study-category">{p.category}</span>
+            <h2>{p.client}</h2>
+            <p>{p.title}</p>
+            {index === 0 && <p className="study-summary">{p.summary}</p>}
+            <button type="button" className="study-open" onClick={() => open(p)} aria-label={'View case study for ' + p.client}>
+              View case study <span className="circle"><ArrowUpRight aria-hidden="true" /></span>
+            </button>
+          </div>
+        </article>)}
+    </section>
+    </div>
+    {study && <Reader item={study} close={() => open(null)} />}
+  </div>;
+}
+
+function ProcessStep({ step }) {
+  const [preview, setPreview] = useState(false);
+  const [pinned, setPinned] = useState(false);
+  const panelId = useId();
+  const expanded = preview || pinned;
+
+  function toggle(event) {
+    event.preventDefault();
+    // Clicking a preview keeps it open after the pointer leaves.
+    if (pinned) setPreview(false);
+    setPinned(!pinned);
+  }
+
+  return (
+    <div
+      className="process-step"
+      onPointerEnter={event => {
+        if (event.pointerType === 'mouse' && event.buttons === 0) setPreview(true);
+      }}
+      onPointerLeave={() => setPreview(false)}
+    >
+      <button className="process-toggle" type="button" onClick={toggle}
+        aria-expanded={expanded} aria-controls={panelId}>
+        <span>{step.duration}</span>
+        <strong>{step.title}</strong>
+        <Plus aria-hidden="true" />
+      </button>
+      <div id={panelId} className="process-panel" aria-hidden={!expanded} inert={!expanded ? '' : undefined}>
+        <div className="process-panel-inner">
+          <img loading="lazy" src={step.image} alt="" />
+          <div><p>{step.details}</p><Checks items={step.deliverables} /></div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function About() {
+  return <>
+    <Intro tag="Who we are" title={<>Good ideas deserve<br /> better software.</>}
+      description="We bring strategy, design and engineering together to help agencies do their best work.">
+      <div className="actions"><Link className="pill green" to="/contact">Talk to us</Link><More to="/work">Our work</More></div>
+    </Intro>
+    <section className="about wrap">
+      <img src={asset('images/studio.webp')} alt="Designers reviewing a visual identity together" />
+      <div className="story" data-reveal>
+        <h2>Built for the work behind the work.</h2>
+        <div><p>Agencies juggle client approvals, sales calls and campaign reports every day. We build tools around the way your team handles that work.</p>
+        <p>{HERO_CONTENT.subtitle}</p></div>
+      </div>
+      <SectionTitle tag="Our process">How we work</SectionTitle>
+      <div className="steps">
+        {PROCESS_STEPS.map(step => <ProcessStep key={step.title} step={step} />)}
+      </div>
+      <Toolkit />
+    </section>
+  </>;
+}
+
+function BriefForm() {
+  const { search } = useLocation();
+  const [selected, setSelected] = useState([]);
+  const [budget, setBudget] = useState('');
+  const [stage, setStage] = useState('');
+  const [draft, setDraft] = useState(null);
+  const [error, setError] = useState(false);
+  useEffect(() => {
+    const params = new URLSearchParams(search);
+    const id = services.findIndex(s => s.id === params.get('service'));
+    setSelected(id === -1 ? [] : [CONTACT_SERVICE_OPTIONS[id]]);
+    setBudget(CONTACT_BUDGET_OPTIONS.includes(params.get('budget')) ? params.get('budget') : '');
+    setStage(['Idea', 'Prototype', 'Live'].includes(params.get('stage')) ? params.get('stage') : '');
+  }, [search]);
+  function prepare(event) {
+    event.preventDefault();
+    if (!selected.length) {
+      setError(true);
+      event.currentTarget.querySelector('fieldset button').focus();
+      return;
+    }
+    const fields = Object.fromEntries(new FormData(event.currentTarget));
+    const subject = 'Project inquiry — ' + selected.join(', ');
+    const body = [
+      'Hello Zytic team,', '', 'Name: ' + fields.name, 'Work email: ' + fields.email,
+      'Agency: ' + (fields.agency || 'Not provided'), 'Services: ' + selected.join(', '),
+      'Budget range: ' + (budget || 'Still deciding'), 'Stage: ' + (stage || 'Not provided'),
+      '', 'Project goals', fields.notes,
+    ].join('\n');
+    setDraft({ body, href: 'mailto:' + email + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body) });
+  }
+  return <form className="brief-form" onSubmit={prepare}>
+    <fieldset>
+      <legend>Which services do you need?</legend>
+      <div className="filters">{CONTACT_SERVICE_OPTIONS.map(s =>
+        <button type="button" key={s} aria-pressed={selected.includes(s)} className="pill outline"
+          onClick={() => {
+            setSelected(prev => prev.includes(s) ? prev.filter(v => v !== s) : [...prev, s]);
+            setError(false);
+          }}>{s}</button>)}</div>
+      {error && <p role="alert">Please choose at least one service.</p>}
+    </fieldset>
+    <div className="pair">
+      <label>Budget range<select value={budget} onChange={e => setBudget(e.target.value)}>
+        <option value="">Still deciding</option>
+        {CONTACT_BUDGET_OPTIONS.map(b => <option key={b}>{b}</option>)}
+      </select></label>
+      <label>Project stage<select value={stage} onChange={e => setStage(e.target.value)}>
+        <option value="">Choose a stage</option>
+        {['Idea', 'Prototype', 'Live'].map(s => <option key={s}>{s}</option>)}
+      </select></label>
+    </div>
+    <div className="pair">
+      <label>Your name<input name="name" autoComplete="name" required maxLength="100" /></label>
+      <label>Work email<input name="email" type="email" autoComplete="email" required maxLength="150" /></label>
+    </div>
+    <label>Agency (optional)<input name="agency" autoComplete="organization" maxLength="100" /></label>
+    <label>Project goals<textarea name="notes" placeholder="What would you like to build or improve?" required rows="4" maxLength="1200" /></label>
+    <button className="pill green" type="submit">Prepare inquiry email</button>
+    {draft && <Dialog title="Review your inquiry" close={() => setDraft(null)}>
+      <h2>Your draft is ready.</h2>
+      <p>Review your brief and send it to {email} from your email app. You can also copy the text below.</p>
+      <textarea aria-label="Email draft" readOnly rows="9" value={draft.body} onFocus={e => e.target.select()} />
+      <div className="actions">
+        <a href={draft.href} className="pill green">Open email app</a>
+        <button type="button" className="pill outline" onClick={() => setDraft(null)}>Edit brief</button>
+      </div>
+    </Dialog>}
+  </form>;
+}
+
+export function Contact() {
+  return <section className="contact">
+    <div className="wrap contact-grid">
+      <div><span className="tag">Get in touch</span>
+        <h1>Let’s plan your next project.</h1>
+        <p>Tell us what you want to build. We’ll use your brief to plan a discovery call and outline the next steps.</p>
+        <a href={'mailto:' + email}>{email}</a>
+        <More to="/book">Book a discovery call</More>
+      </div>
+      <BriefForm />
+    </div>
+  </section>;
+}
+
+const namespace = 'zytic-discovery';
+const calendarConfig = { layout: 'month_view', theme: 'light' };
+export function Booking() {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    let mounted = true;
+    getCalApi({ namespace }).then(cal => {
+      if (!mounted) return;
+      cal('ui', { theme: 'light', hideEventTypeDetails: true,
+        cssVarsPerTheme: { light: { 'cal-brand': '#176839', 'cal-brand-text': '#fff' } } });
+      cal('on', { action: 'linkReady', callback: () => { if (mounted) setReady(true); } });
+    });
+    return () => { mounted = false; };
+  }, []);
+  return <section className="booking">
+    <Intro tag="30 minutes · Google Meet" title="Book a discovery call"
+      description="Join Sohail Shabbir to talk through what you’re building, where your team gets stuck and what to tackle first.">
+      <div className="actions">
+        <a className="pill green" href={'https://cal.com/' + calendar} target="_blank" rel="noopener noreferrer">Open Cal.com ↗</a>
+        <More to="/contact">Send a brief</More>
+      </div>
+    </Intro>
+    <div className="calendar wrap">
+      {!ready && <p>Choose a time below or open Cal.com directly.</p>}
+      <Cal namespace={namespace} config={calendarConfig} calLink={calendar} />
+    </div>
+  </section>;
+}
