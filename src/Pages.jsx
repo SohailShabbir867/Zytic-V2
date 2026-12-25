@@ -81,32 +81,61 @@ export function Work() {
       <div className="portfolio-bar">
         <div className="filters" role="group" aria-label="Filter projects">{['All', ...new Set(projects.map(s => s.category))].map(cat =>
           <button type="button" className="pill outline" key={cat} aria-pressed={category === cat} onClick={() => filter(cat)}>{cat}</button>)}</div>
-        <span className="portfolio-count" role="status">{items.length} {items.length === 1 ? 'project' : 'projects'}</span>
+        <span className="portfolio-count" role="status">{items.length} {items.length === 1 ? 'case study' : 'case studies'}</span>
       </div>
       <section className="work-list" aria-label="Case studies">
-        {items.map((p, index) => <article className={'study-card' + (index === 0 ? ' lead-study' : '')} key={p.id}>
-          <div className="study-visual">
-            <img src={p.image} alt={`${p.client} — ${p.title}`} loading={index === 0 ? 'eager' : 'lazy'} />
-            <span className="study-badge">{p.impact}</span>
-          </div>
-          <div className="study-copy">
-            <div className="study-meta">
-              <span className="study-category">{p.category}</span>
-              <span className="study-metric-inline">{p.metrics[0]?.value} {p.metrics[0]?.label.toLowerCase()}</span>
+        {items.map((p, index) => {
+          const reversed = index % 2 === 1;
+          const num = String(index + 1).padStart(2, '0');
+          return <article className={'study-row' + (reversed ? ' is-reversed' : '')} key={p.id}>
+            <div className="study-visual" onClick={() => open(p)}>
+              <img src={p.image} alt={`${p.client} — ${p.title}`} loading={index < 2 ? 'eager' : 'lazy'} />
+              <span className="study-badge">{p.impact}</span>
+              <div className="study-hover-detail" aria-hidden="true">
+                <div>
+                  <span className="study-hover-label">What we solved</span>
+                  <p>{p.challenge}</p>
+                </div>
+                <span className="study-hover-cta">Inspect case study <ArrowUpRight size={15} /></span>
+              </div>
             </div>
-            <h2>{p.client}</h2>
-            <p className="study-subtitle">{p.title}</p>
-            <p className="study-summary">{p.summary}</p>
-            {index === 0 && <dl className="study-kpis">
-              {p.metrics.map(m => <div key={m.label}><dt>{m.label}</dt><dd>{m.value}</dd></div>)}
-            </dl>}
-            <button type="button" className="study-open" onClick={() => open(p)} aria-label={'View case study for ' + p.client}>
-              <span>View case study</span>
-              <span className="circle"><ArrowUpRight aria-hidden="true" /></span>
-            </button>
-          </div>
-        </article>)}
+            <div className="study-copy">
+              <div className="study-eyebrow">
+                <span className="study-index">{num}</span>
+                <span className="study-divider" aria-hidden="true" />
+                <span className="study-category">{p.category}</span>
+              </div>
+              <h2>{p.client}</h2>
+              <p className="study-subtitle">{p.title}</p>
+              <p className="study-summary">{p.summary}</p>
+              <ul className="study-tags" aria-label="Deliverables">
+                {p.deliverables.map(d => <li key={d}>{d}</li>)}
+              </ul>
+              <dl className="study-kpis">
+                {p.metrics.map(m => <div key={m.label}><dt>{m.label}</dt><dd>{m.value}</dd></div>)}
+              </dl>
+              <div className="study-actions">
+                <button type="button" className="study-open-btn" onClick={() => open(p)} aria-label={'View case study for ' + p.client}>
+                  <span>View case study</span>
+                  <span className="circle"><ArrowUpRight aria-hidden="true" /></span>
+                </button>
+                <Link className="study-similar" to={'/contact?service=' + p.frameType}>Plan a similar build →</Link>
+              </div>
+            </div>
+          </article>;
+        })}
       </section>
+      <aside className="work-cta">
+        <div>
+          <span className="tag">Next project</span>
+          <h2>Have a similar system to build?</h2>
+          <p>Share your workflow bottlenecks and we’ll map out the clearest architecture, timeline, and scope.</p>
+        </div>
+        <div className="actions">
+          <Link className="pill green" to="/book">Book a free call</Link>
+          <Link className="pill outline" to="/contact">Send a project brief</Link>
+        </div>
+      </aside>
     </div>
     {study && <Reader item={study} close={() => open(null)} />}
   </div>;
