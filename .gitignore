@@ -1,8 +1,12 @@
 node_modules/
+server/node_modules/
+server/data/
 .review/
 dist/
 .env
 .env.*
+server/.env
 !.env.example
+!server/.env.example
 *.log
 .DS_Store

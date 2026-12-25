@@ -4,22 +4,38 @@ export const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: re
 
 export function observeReveals(elements) {
   if (reduceMotion() || !window.IntersectionObserver) return;
+  const pending = new Set();
+  const reveal = el => {
+    el.classList.remove('awaiting');
+    pending.delete(el);
+    observer.unobserve(el);
+  };
   const observer = new IntersectionObserver(entries => {
     for (const { target, isIntersecting } of entries) {
-      if (isIntersecting) {
-        target.classList.remove('awaiting');
-        observer.unobserve(target);
-      }
+      if (isIntersecting) reveal(target);
     }
-  }, { rootMargin: '0px 0px -4%' });
+  }, { rootMargin: '0px 0px 10% 0px', threshold: 0.01 });
+
+  const checkVisible = () => {
+    const cutoff = window.innerHeight * 1.06;
+    for (const el of pending) {
+      if (el.getBoundingClientRect().top <= cutoff) reveal(el);
+    }
+  };
+
   for (const el of elements) {
-    if (el.getBoundingClientRect().top > innerHeight * 0.97) {
+    if (el.getBoundingClientRect().top > window.innerHeight * 1.04) {
       el.classList.add('awaiting');
+      pending.add(el);
       observer.observe(el);
     }
   }
+  window.addEventListener('scroll', checkVisible, { passive: true });
+  window.addEventListener('resize', checkVisible, { passive: true });
   return () => {
     observer.disconnect();
+    window.removeEventListener('scroll', checkVisible);
+    window.removeEventListener('resize', checkVisible);
     elements.forEach(el => el.classList.remove('awaiting'));
   };
 }

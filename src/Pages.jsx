@@ -200,13 +200,25 @@ export function About() {
   </>;
 }
 
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
 function BriefForm() {
   const { search } = useLocation();
   const [selected, setSelected] = useState([]);
   const [budget, setBudget] = useState('');
   const [stage, setStage] = useState('');
+  const [name, setName] = useState('');
+  const [workEmail, setWorkEmail] = useState('');
+  const [agency, setAgency] = useState('');
+  const [notes, setNotes] = useState('');
+  const [website, setWebsite] = useState('');
+  const [errors, setErrors] = useState({});
+  const [status, setStatus] = useState('idle'); // idle | sending | sent
+  const [submitError, setSubmitError] = useState('');
+  const [sentSummary, setSentSummary] = useState(null);
   const [draft, setDraft] = useState(null);
-  const [error, setError] = useState(false);
+  const [copied, setCopied] = useState(false);
+
   useEffect(() => {
     const params = new URLSearchParams(search);
     const id = services.findIndex(s => s.id === params.get('service'));
@@ -214,33 +226,135 @@ function BriefForm() {
     setBudget(CONTACT_BUDGET_OPTIONS.includes(params.get('budget')) ? params.get('budget') : '');
     setStage(['Idea', 'Prototype', 'Live'].includes(params.get('stage')) ? params.get('stage') : '');
   }, [search]);
-  function prepare(event) {
-    event.preventDefault();
-    if (!selected.length) {
-      setError(true);
-      event.currentTarget.querySelector('fieldset button').focus();
-      return;
-    }
-    const fields = Object.fromEntries(new FormData(event.currentTarget));
+
+  function validate() {
+    const next = {};
+    if (!selected.length) next.services = 'Please choose at least one service.';
+    if (name.trim().length < 2) next.name = 'Please enter your name.';
+    if (!EMAIL_RE.test(workEmail.trim())) next.email = 'Please enter a valid work email address.';
+    if (notes.trim().length < 10) next.notes = 'Please share a brief overview of your project goals (at least 10 characters).';
+    setErrors(next);
+    return Object.keys(next).length === 0;
+  }
+
+  function buildDraft() {
     const subject = 'Project inquiry — ' + selected.join(', ');
     const body = [
-      'Hello Zytic team,', '', 'Name: ' + fields.name, 'Work email: ' + fields.email,
-      'Agency: ' + (fields.agency || 'Not provided'), 'Services: ' + selected.join(', '),
-      'Budget range: ' + (budget || 'Still deciding'), 'Stage: ' + (stage || 'Not provided'),
-      '', 'Project goals', fields.notes,
+      'Hello Zytic team,', '',
+      'Name: ' + name.trim(),
+      'Work email: ' + workEmail.trim(),
+      'Agency: ' + (agency.trim() || 'Not provided'),
+      'Services: ' + selected.join(', '),
+      'Budget range: ' + (budget || 'Still deciding'),
+      'Stage: ' + (stage || 'Not provided'),
+      '', 'Project goals', notes.trim(),
     ].join('\n');
-    setDraft({ body, href: 'mailto:' + email + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body) });
+    return {
+      body,
+      href: 'mailto:' + email + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body),
+    };
   }
-  return <form className="brief-form" onSubmit={prepare}>
+
+  async function submitBrief(event) {
+    event.preventDefault();
+    setSubmitError('');
+    if (!validate()) return;
+
+    setStatus('sending');
+    const payload = {
+      name: name.trim(),
+      email: workEmail.trim(),
+      agency: agency.trim(),
+      services: selected,
+      budget,
+      stage,
+      notes: notes.trim(),
+      website,
+    };
+
+    try {
+      const resp = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const contentType = resp.headers.get('content-type') || '';
+      const data = contentType.includes('application/json') ? await resp.json() : null;
+
+      if (resp.ok && data?.ok) {
+        setSentSummary(payload);
+        setStatus('sent');
+        return;
+      }
+
+      if (resp.status === 400 && data?.field) {
+        setErrors(prev => ({ ...prev, [data.field]: data.error }));
+        setStatus('idle');
+        return;
+      }
+
+      // Server unreachable or email credentials not configured yet — offer copyable draft fallback
+      setStatus('idle');
+      setSubmitError(data?.error || 'Direct delivery is currently unavailable on this host. You can copy or send your brief below.');
+      setDraft(buildDraft());
+    } catch {
+      setStatus('idle');
+      setSubmitError('Could not reach the mail server. You can copy or send your brief via email below.');
+      setDraft(buildDraft());
+    }
+  }
+
+  function copyDraft() {
+    if (!draft) return;
+    navigator.clipboard?.writeText(draft.body).catch(() => {});
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  }
+
+  function resetForm() {
+    setSelected([]);
+    setBudget('');
+    setStage('');
+    setName('');
+    setWorkEmail('');
+    setAgency('');
+    setNotes('');
+    setErrors({});
+    setSubmitError('');
+    setSentSummary(null);
+    setStatus('idle');
+  }
+
+  if (status === 'sent' && sentSummary) {
+    return <div className="brief-success" role="status" aria-live="polite">
+      <span className="tag">Inquiry sent</span>
+      <h2>Thanks, {sentSummary.name}. We’ve got your brief.</h2>
+      <p>Your inquiry has been delivered directly to our inbox. We’ll review the details and reply to <strong>{sentSummary.email}</strong> within one business day.</p>
+      <dl className="brief-success-summary">
+        <div><dt>Services</dt><dd>{sentSummary.services.join(', ')}</dd></div>
+        <div><dt>Budget</dt><dd>{sentSummary.budget || 'Still deciding'}</dd></div>
+        <div><dt>Stage</dt><dd>{sentSummary.stage || 'Not specified'}</dd></div>
+      </dl>
+      <div className="actions">
+        <Link className="pill green" to="/book">Book a 30-min call</Link>
+        <button type="button" className="pill outline" onClick={resetForm}>Send another inquiry</button>
+      </div>
+    </div>;
+  }
+
+  return <form className="brief-form" onSubmit={submitBrief} noValidate>
+    <div className="hp-field" aria-hidden="true">
+      <label>Website<input name="website" value={website} onChange={e => setWebsite(e.target.value)} tabIndex={-1} autoComplete="off" /></label>
+    </div>
     <fieldset>
-      <legend>Which services do you need?</legend>
+      <legend>Which services do you need?<span className="req" aria-hidden="true">*</span></legend>
       <div className="filters">{CONTACT_SERVICE_OPTIONS.map(s =>
         <button type="button" key={s} aria-pressed={selected.includes(s)} className="pill outline"
           onClick={() => {
             setSelected(prev => prev.includes(s) ? prev.filter(v => v !== s) : [...prev, s]);
-            setError(false);
+            setErrors(prev => ({ ...prev, services: '' }));
           }}>{s}</button>)}</div>
-      {error && <p role="alert">Please choose at least one service.</p>}
+      {errors.services && <p className="field-err" role="alert">{errors.services}</p>}
     </fieldset>
     <div className="pair">
       <label>Budget range<select value={budget} onChange={e => setBudget(e.target.value)}>
@@ -253,18 +367,34 @@ function BriefForm() {
       </select></label>
     </div>
     <div className="pair">
-      <label>Your name<input name="name" autoComplete="name" required maxLength="100" /></label>
-      <label>Work email<input name="email" type="email" autoComplete="email" required maxLength="150" /></label>
+      <label>Your name<span className="req" aria-hidden="true">*</span>
+        <input name="name" value={name} onChange={e => { setName(e.target.value); setErrors(p => ({ ...p, name: '' })); }}
+          autoComplete="name" required maxLength="100" aria-invalid={Boolean(errors.name)} />
+        {errors.name && <p className="field-err" role="alert">{errors.name}</p>}
+      </label>
+      <label>Work email<span className="req" aria-hidden="true">*</span>
+        <input name="email" type="email" value={workEmail} onChange={e => { setWorkEmail(e.target.value); setErrors(p => ({ ...p, email: '' })); }}
+          autoComplete="email" required maxLength="150" aria-invalid={Boolean(errors.email)} />
+        {errors.email && <p className="field-err" role="alert">{errors.email}</p>}
+      </label>
     </div>
-    <label>Agency (optional)<input name="agency" autoComplete="organization" maxLength="100" /></label>
-    <label>Project goals<textarea name="notes" placeholder="What would you like to build or improve?" required rows="4" maxLength="1200" /></label>
-    <button className="pill green" type="submit">Prepare inquiry email</button>
+    <label>Agency (optional)<input name="agency" value={agency} onChange={e => setAgency(e.target.value)} autoComplete="organization" maxLength="100" /></label>
+    <label>Project goals<span className="req" aria-hidden="true">*</span>
+      <textarea name="notes" value={notes} onChange={e => { setNotes(e.target.value); setErrors(p => ({ ...p, notes: '' })); }}
+        placeholder="What would you like to build or improve?" required rows="4" maxLength="1200" aria-invalid={Boolean(errors.notes)} />
+      {errors.notes && <p className="field-err" role="alert">{errors.notes}</p>}
+    </label>
+    {submitError && <div className="form-banner err" role="alert">{submitError}</div>}
+    <button className="pill green" type="submit" disabled={status === 'sending'}>
+      {status === 'sending' ? 'Sending inquiry…' : 'Send inquiry'}
+    </button>
     {draft && <Dialog title="Review your inquiry" close={() => setDraft(null)}>
       <h2>Your draft is ready.</h2>
-      <p>Review your brief and send it to {email} from your email app. You can also copy the text below.</p>
+      <p>Send it directly from your email app to {email}, or copy the brief below.</p>
       <textarea aria-label="Email draft" readOnly rows="9" value={draft.body} onFocus={e => e.target.select()} />
       <div className="actions">
         <a href={draft.href} className="pill green">Open email app</a>
+        <button type="button" className="pill outline" onClick={copyDraft}>{copied ? 'Copied!' : 'Copy brief'}</button>
         <button type="button" className="pill outline" onClick={() => setDraft(null)}>Edit brief</button>
       </div>
     </Dialog>}

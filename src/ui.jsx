@@ -43,7 +43,7 @@ export function Dialog({ title, children, close, className = '' }) {
     modal.showModal();
     return () => modal.close();
   }, []);
-  return <dialog ref={ref} className={'dialog ' + className} aria-label={title}
+  return <dialog ref={ref} role="dialog" aria-modal="true" className={'dialog ' + className} aria-label={title}
     onCancel={close} onClick={e => { if (e.target === ref.current) close(); }}>
     <div className="dialog-body">
       <button className="circle close" onClick={close} aria-label="Close"><X /></button>
@@ -160,15 +160,17 @@ export function Reader({ item, close, nextItem, onSelectNext }) {
     </article>
   </Dialog>;
   return <Dialog title={item.title} close={close} className="reader">
-    <span className="tag">{item.category}</span>
-    <h2>{item.title}</h2>
-      <p>{item.client}</p>
-      <img src={item.image} alt="" />
+    <div className="reader-scroll">
+      <span className="tag">{item.category}</span>
+      <h2>{item.title}</h2>
+      <p className="reader-client">{item.client}</p>
+      <img src={item.image} alt={`${item.client} — ${item.title}`} />
       <h3>The challenge</h3><p>{item.challenge}</p>
       <h3>What we built</h3><p>{item.solution}</p>
       <Checks items={item.deliverables} />
       <Metrics items={item.metrics} />
       <Link className="pill green" to={'/contact?service=' + item.frameType}>Plan a similar project</Link>
+    </div>
   </Dialog>;
 }
 

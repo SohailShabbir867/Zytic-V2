@@ -69,11 +69,17 @@ function buildStaticPages() {
   };
 }
 
+const rawBase = process.env.VITE_BASE;
+const base = !rawBase ? '/Zytic-V2/' : rawBase === 'root' ? '/' : rawBase;
+
 export default defineConfig({
-  base: process.env.VITE_BASE || '/Zytic-V2/',
+  base,
   plugins: [react(), buildStaticPages()],
   server: {
     port: 5198,
     open: false,
+    proxy: {
+      '/api': 'http://127.0.0.1:8787',
+    },
   },
 });

@@ -205,19 +205,41 @@
 .contact-grid { align-items: start; grid-template-columns: 1fr 1.18fr; gap: 4vw; }
 .contact-grid > div { padding-top: 5vw; }
 .contact-grid > div > p { max-width: 27em; }
-.contact-grid a:not(.more) { display: block; width: fit-content; font-size: clamp(20px, 1.8vw, 35px); font-weight: 620; margin: 1.55em 0; text-decoration: underline; text-underline-offset: .19em; letter-spacing: -.045em; }
-.brief-form { background: white; border: 1px solid var(--line); border-radius: var(--radius); padding: clamp(22px, 3vw, 60px); display: grid; gap: 24px; animation: lift .7s var(--ease); }
+.contact-grid a:not(.more, .pill) { display: block; width: fit-content; font-size: clamp(20px, 1.8vw, 35px); font-weight: 620; margin: 1.55em 0; text-decoration: underline; text-underline-offset: .19em; letter-spacing: -.045em; }
+.brief-form { background: white; border: 1px solid var(--line); border-radius: var(--radius); padding: clamp(22px, 3vw, 48px); display: grid; gap: 22px; animation: lift .7s var(--ease); }
 .brief-form legend, .brief-form label { font-size: 14px; font-weight: 610; line-height: 1.35; display: block; min-width: 0; letter-spacing: -.015em; }
+.brief-form .req { color: var(--brand); margin-left: 3px; font-weight: 700; }
 .brief-form fieldset { min-width: 0; }
 .brief-form .filters { margin-top: 12px; justify-content: start; }
-.brief-form .filters button { padding: 10px 15px; }
-.brief-form [role=alert] { margin-top: 14px; font-size: 14px; color: #a33319; }
+.brief-form .filters button { padding: 10px 15px; min-height: 44px; }
+.brief-form .field-err { margin-top: 7px; font-size: 13px; font-weight: 560; color: #a33319; }
+.brief-form .form-banner { padding: 14px 16px; border-radius: 14px; font-size: 14px; line-height: 1.45; }
+.brief-form .form-banner.err { background: #fdf0ec; border: 1px solid #e9b9aa; color: #8c2711; }
+.brief-form .hp-field { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; overflow: hidden; }
 .brief-form input, .brief-form select, .brief-form textarea {
-  display: block; background: #f7f6f3; border-radius: 18px; width: 100%; border: 1px solid transparent;
-  margin-top: 8px; padding: 15px; font-weight: 440; font-size: 16px; resize: vertical; line-height: 1.5;
+  display: block; background: #f7f6f3; border-radius: 16px; width: 100%; border: 1.5px solid transparent;
+  margin-top: 8px; padding: 13px 15px; font-weight: 450; font-size: 15.5px; resize: vertical; line-height: 1.45;
+  transition: border-color .2s, background .2s;
 }
+.brief-form select {
+  appearance: none; -webkit-appearance: none; height: 50px; padding: 0 42px 0 15px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23292727' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 14px center; background-size: 16px;
+}
+.brief-form input:focus, .brief-form select:focus, .brief-form textarea:focus {
+  background: #fffefa; border-color: var(--brand); outline: none;
+}
+.brief-form [aria-invalid="true"] { border-color: #c23f22; background: #fff9f7; }
 .brief-form textarea { min-height: 112px; }
-.brief-form .dialog textarea { margin-bottom: 24px; }
+.brief-form button[disabled] { opacity: .68; cursor: wait; }
+.brief-form .dialog textarea { margin-bottom: 20px; }
+.brief-success { background: white; border: 1px solid #ebd2c3; border-radius: var(--radius); padding: clamp(26px, 3.6vw, 48px); display: grid; gap: 18px; animation: lift .5s var(--ease); }
+.brief-success h2 { font-size: clamp(26px, 2.6vw, 38px); }
+.brief-success p { color: var(--muted); font-size: 15.5px; }
+.brief-success-summary { padding: 16px 18px; border-radius: 16px; background: #faf3e7; border: 1px solid #29272712; display: grid; gap: 8px; font-size: 14px; }
+.brief-success-summary div { display: flex; justify-content: space-between; gap: 12px; }
+.brief-success-summary dt { color: var(--muted); }
+.brief-success-summary dd { font-weight: 650; text-align: right; }
 .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
 .booking { background: linear-gradient(white, #fcf5e7); }
 .booking .intro { background: none; padding-block: calc(var(--nav) + 2.5vw) 3vw; }
@@ -239,9 +261,12 @@
   .intro h1 br { display: none; }
   .work-list, .story, .process-panel-inner { grid-template-columns: 1fr; }
   .portfolio-bar { flex-wrap: wrap; }
-  .portfolio-bar .pill { padding-inline: 12px; }
+  .portfolio-bar .pill { padding-inline: 14px; min-height: 44px; }
   .study-row { padding: 14px; border-radius: 22px; }
   .study-hover-detail { display: none; }
+  .study-open-btn { min-height: 44px; }
+  .study-open-btn .circle { width: 44px; height: 44px; }
+  .study-similar { min-height: 44px; display: inline-flex; align-items: center; }
   .study-kpis { padding: 12px; gap: 8px; }
   .work-cta { padding: 22px 18px; }
   .work-list { gap: 24px; }
