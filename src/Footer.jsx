@@ -1,69 +1,10 @@
-import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUp } from 'lucide-react';
 import { asset, email, navigation, services } from './catalog';
 import { Logo } from './ui';
-import { backToTop, reduceMotion } from './motion';
+import { backToTop } from './motion';
 
 export default function Footer({ guide }) {
-  const bannerRef = useRef(null);
-  const eyeRef = useRef(null);
-
-  useEffect(() => {
-    const banner = bannerRef.current;
-    if (!banner || reduceMotion()) return;
-
-    const target = { px: 0, py: 0 };
-    const current = { px: 0, py: 0 };
-    let raf = 0;
-
-    const tick = () => {
-      current.px += (target.px - current.px) * 0.14;
-      current.py += (target.py - current.py) * 0.14;
-
-      if (eyeRef.current) {
-        eyeRef.current.style.transform = `translate(${current.px.toFixed(2)}px, ${current.py.toFixed(2)}px)`;
-      }
-
-      if (Math.abs(target.px - current.px) > 0.05 || Math.abs(target.py - current.py) > 0.05) {
-        raf = requestAnimationFrame(tick);
-      } else {
-        raf = 0;
-      }
-    };
-
-    const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
-
-    const onMove = (e) => {
-      if (!eyeRef.current?.parentElement) return;
-      const er = eyeRef.current.parentElement.getBoundingClientRect();
-      const cx = er.left + er.width / 2;
-      const cy = er.top + er.height / 2;
-      const dx = e.clientX - cx;
-      const dy = e.clientY - cy;
-      const angle = Math.atan2(dy, dx);
-      const maxR = er.width * 0.25;
-      const dist = Math.min(maxR, Math.hypot(dx, dy) * 0.09);
-      target.px = Math.cos(angle) * dist;
-      target.py = Math.sin(angle) * dist;
-      kick();
-    };
-
-    const onLeave = () => {
-      target.px = 0;
-      target.py = 0;
-      kick();
-    };
-
-    window.addEventListener('pointermove', onMove, { passive: true });
-    banner.addEventListener('pointerleave', onLeave);
-    return () => {
-      window.removeEventListener('pointermove', onMove);
-      banner.removeEventListener('pointerleave', onLeave);
-      cancelAnimationFrame(raf);
-    };
-  }, []);
-
   return (
     <footer className="site-footer">
       <div className="foot-upper">
@@ -101,7 +42,7 @@ export default function Footer({ guide }) {
         </div>
       </div>
 
-      <div className="foot-banner" ref={bannerRef}>
+      <div className="foot-banner">
         <Link className="foot-giant" to="/" aria-label="Zytic home">
           <span className="foot-giant-mark" aria-hidden="true">
             <svg viewBox="0 0 95.5 79.4" fill="currentColor">
@@ -110,9 +51,6 @@ export default function Footer({ guide }) {
             </svg>
           </span>
           <span className="foot-giant-word" aria-hidden="true">ZYTIC</span>
-          <span className="foot-giant-eye" aria-hidden="true">
-            <span className="foot-giant-pupil" ref={eyeRef} />
-          </span>
         </Link>
 
         <button
