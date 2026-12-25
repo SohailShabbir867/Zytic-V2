@@ -1,5 +1,8 @@
+const envSiteUrl =
+  (typeof import.meta !== 'undefined' && import.meta.env?.VITE_SITE_URL) ||
+  (typeof process !== 'undefined' && process.env?.VITE_SITE_URL);
 export const SITE_NAME = 'Zytic';
-export const SITE_ORIGIN = 'https://sohailshabbir867.github.io/Zytic-V2';
+export const SITE_ORIGIN = (envSiteUrl || 'https://zytic.devsohail.tech').replace(/\/+$/, '');
 export const SITE_IMAGE = `${SITE_ORIGIN}/social-preview.webp`;
 export const SITE_IMAGE_ALT = 'Zytic illustration of connected dashboard, code and design interfaces';
 
