@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, Link, NavLink, useLocation, useNavigationType } from 'react-router-dom';
-import { ArrowUp, Mail, Menu, Phone } from 'lucide-react';
-import { asset, email, navigation, services } from './catalog';
+import { Menu, Phone } from 'lucide-react';
+import { navigation } from './catalog';
 import { Dialog, Logo, More, ProjectGuide } from './ui';
+import Loader from './Loader';
+import Footer from './Footer';
 import PageMetadata from './PageMetadata';
 import Home, { Insights } from './Home';
 import { About, Booking, Contact, Services, Work } from './Pages';
-import { usePageMotion, backToTop } from './motion';
+import { usePageMotion } from './motion';
 
 function Header() {
   const ref = useRef(null);
@@ -53,35 +55,6 @@ function Header() {
   </>;
 }
 
-function Footer({ guide }) {
-  return <footer>
-    <div className="wrap">
-      <div className="foot-grid">
-        <div>
-          <Logo />
-          <p>Custom software, AI automation and brand design for marketing agencies.</p>
-          <button className="pill green" onClick={guide}>Project guide</button>
-        </div>
-        <div><h3>Services</h3>
-          {services.map(({ id, title }) => <Link key={id} to={'/services#' + id}>{title}</Link>)}
-        </div>
-        <div><h3>Studio</h3>
-          {navigation.map(([to, label]) => <Link to={to} key={to}>{label}</Link>)}
-          <a href={asset('tour.html')}>Play site tour</a>
-        </div>
-        <div><h3>Contact us</h3>
-          <a className="foot-contact" href={'mailto:' + email}><span className="circle"><Mail /></span>Send email</a>
-          <Link className="foot-contact" to="/book"><span className="circle"><Phone /></span>Book a call</Link>
-        </div>
-      </div>
-      <div className="foot-base">
-        <span>© {new Date().getFullYear()} Zytic Studio. All rights reserved.</span>
-        <button className="more micro" onClick={backToTop}>Back to top<span className="circle"><ArrowUp /></span></button>
-      </div>
-    </div>
-  </footer>;
-}
-
 export function AppRoutes() {
   const location = useLocation();
   const type = useNavigationType();
@@ -90,6 +63,7 @@ export function AppRoutes() {
   useEffect(() => setGuide(false), [location]);
   const openGuide = () => setGuide(true);
   return <>
+    <Loader />
     <a className="skip" href="#main">Skip to content</a>
     <PageMetadata />
     <Header />

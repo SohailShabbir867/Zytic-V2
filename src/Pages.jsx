@@ -72,28 +72,41 @@ export function Work() {
   return <div className="portfolio">
     <div className="portfolio-inner wrap">
       <header className="portfolio-head">
-        <h1>Selected work<span>.</span></h1>
-        <p>Explore the software and brand systems we build for agencies, from the first client approval to the next booked call.</p>
+        <div>
+          <span className="tag">Selected work</span>
+          <h1>Built for agencies<span>.</span></h1>
+        </div>
+        <p>Custom CRMs, white-label SaaS portals, AI booking pipelines, and cohesive brand systems shipped for high-growth teams.</p>
       </header>
       <div className="portfolio-bar">
         <div className="filters" role="group" aria-label="Filter projects">{['All', ...new Set(projects.map(s => s.category))].map(cat =>
-          <button className="pill outline" key={cat} aria-pressed={category === cat} onClick={() => filter(cat)}>{cat}</button>)}</div>
+          <button type="button" className="pill outline" key={cat} aria-pressed={category === cat} onClick={() => filter(cat)}>{cat}</button>)}</div>
         <span className="portfolio-count" role="status">{items.length} {items.length === 1 ? 'project' : 'projects'}</span>
       </div>
       <section className="work-list" aria-label="Case studies">
         {items.map((p, index) => <article className={'study-card' + (index === 0 ? ' lead-study' : '')} key={p.id}>
-          <div className="study-visual"><img src={p.image} alt="" loading={index === 0 ? 'eager' : 'lazy'} /></div>
+          <div className="study-visual">
+            <img src={p.image} alt={`${p.client} — ${p.title}`} loading={index === 0 ? 'eager' : 'lazy'} />
+            <span className="study-badge">{p.impact}</span>
+          </div>
           <div className="study-copy">
-            <span className="study-category">{p.category}</span>
+            <div className="study-meta">
+              <span className="study-category">{p.category}</span>
+              <span className="study-metric-inline">{p.metrics[0]?.value} {p.metrics[0]?.label.toLowerCase()}</span>
+            </div>
             <h2>{p.client}</h2>
-            <p>{p.title}</p>
-            {index === 0 && <p className="study-summary">{p.summary}</p>}
+            <p className="study-subtitle">{p.title}</p>
+            <p className="study-summary">{p.summary}</p>
+            {index === 0 && <dl className="study-kpis">
+              {p.metrics.map(m => <div key={m.label}><dt>{m.label}</dt><dd>{m.value}</dd></div>)}
+            </dl>}
             <button type="button" className="study-open" onClick={() => open(p)} aria-label={'View case study for ' + p.client}>
-              View case study <span className="circle"><ArrowUpRight aria-hidden="true" /></span>
+              <span>View case study</span>
+              <span className="circle"><ArrowUpRight aria-hidden="true" /></span>
             </button>
           </div>
         </article>)}
-    </section>
+      </section>
     </div>
     {study && <Reader item={study} close={() => open(null)} />}
   </div>;
