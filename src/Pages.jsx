@@ -265,7 +265,7 @@ export function Booking() {
     getCalApi({ namespace }).then(cal => {
       if (!mounted) return;
       cal('ui', { theme: 'light', hideEventTypeDetails: true,
-        cssVarsPerTheme: { light: { 'cal-brand': '#176839', 'cal-brand-text': '#fff' } } });
+        cssVarsPerTheme: { light: { 'cal-brand': '#c45828', 'cal-brand-text': '#fff' } } });
       cal('on', { action: 'linkReady', callback: () => { if (mounted) setReady(true); } });
     });
     return () => { mounted = false; };

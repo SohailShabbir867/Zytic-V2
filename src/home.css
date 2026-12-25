@@ -74,7 +74,7 @@
 .impact[data-stage="1"] .result:nth-child(4), .impact[data-stage="2"] .horizon { --edge: 85%; }
 .impact:is([data-stage="1"], [data-stage="2"]) .result:nth-child(3),
 .impact[data-stage="2"] .result:nth-child(4) { --edge: -20%; }
-.result strong { display: block; font-size: min(10.5vw, 17svh); line-height: 1; letter-spacing: -.052em; color: #26cb63; }
+.result strong { display: block; font-size: min(10.5vw, 17svh); line-height: 1; letter-spacing: -.052em; color: var(--brand); }
 .result b { font-weight: inherit; }
 .result p { width: 90%; margin: clamp(16px, 2.4svh, 34px) auto 0; font-weight: 660; font-size: clamp(16px, 1.3vw, 22px); text-wrap: balance; }
 .estimate { background: linear-gradient(var(--cream), #faf2e5); padding: var(--space) var(--gutter); position: relative; overflow: hidden; isolation: isolate; }
@@ -89,7 +89,7 @@
 .switch [aria-checked=true] span:first-child, .switch [aria-checked=false] span:last-child { color: var(--muted); font-weight: 420; }
 .calculator label { display: flex; justify-content: space-between; align-items: center; font-size: 18px; font-weight: 660; }
 .calculator label span:last-child { font-size: 13px; color: var(--muted); }
-.calculator input { width: 100%; margin: 2px 0 8px; accent-color: #14ae53; min-height: 44px; }
+.calculator input { width: 100%; margin: 2px 0 8px; accent-color: var(--brand); min-height: 44px; }
 .presets, .calculator output, .calculator .actions { display: flex; gap: 6px; }
 .presets button { height: 46px; border: 1px solid var(--line); border-radius: 44px; flex: 1; font-size: 14px; font-weight: 590; }
 .presets button[aria-pressed=true], .presets button:hover { background: var(--ink); color: white; }
@@ -168,15 +168,15 @@
 .article-open:focus-visible::after { outline: 3px solid var(--deep); outline-offset: 4px; }
 .article-arrow { width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; color: var(--ink); transition: background .35s, border-color .35s, color .35s, transform .35s var(--ease); }
 .article-arrow svg { width: 15px; height: 15px; }
-.article:is(:hover, :focus-within) .article-arrow { background: var(--green); border-color: transparent; color: var(--ink); transform: rotate(45deg); }
-.journal-feature { grid-column: 1 / -1; flex-direction: row-reverse; min-height: 310px; background: #203c31; border-color: transparent; color: #fffdf7; animation: lift .45s var(--ease) both; }
-.journal-feature:is(:hover, :focus-within) { border-color: transparent; box-shadow: 0 22px 48px #182b2330; }
-.journal-feature .article-photo { position: relative; width: 46%; aspect-ratio: auto; flex-shrink: 0; background: #203c31; }
+.article:is(:hover, :focus-within) .article-arrow { background: var(--brand); border-color: transparent; color: #fffefa; transform: rotate(45deg); }
+.journal-feature { grid-column: 1 / -1; flex-direction: row-reverse; min-height: 310px; background: #261b17; border-color: transparent; color: #fffdf7; animation: lift .45s var(--ease) both; }
+.journal-feature:is(:hover, :focus-within) { border-color: transparent; box-shadow: 0 22px 48px #261b1736; }
+.journal-feature .article-photo { position: relative; width: 46%; aspect-ratio: auto; flex-shrink: 0; background: #261b17; }
 .journal-feature .article-photo img { position: absolute; inset: 0; }
-.journal-feature .article-meta, .journal-feature .article-bottom, .journal-feature .article-excerpt, .journal-feature .article-open { color: #e1e9df; }
-.journal-feature .article-meta span:first-child { color: #bcf4cf; }
+.journal-feature .article-meta, .journal-feature .article-bottom, .journal-feature .article-excerpt, .journal-feature .article-open { color: #ece2db; }
+.journal-feature .article-meta span:first-child { color: #f1a37b; }
 .journal-feature .article-arrow { color: inherit; border-color: #ffffff70; }
-.journal-feature:is(:hover, :focus-within) .article-arrow { color: var(--ink); background: var(--green); border-color: transparent; }
+.journal-feature:is(:hover, :focus-within) .article-arrow { color: #fffefa; background: var(--brand); border-color: transparent; }
 .journal-feature .article-copy { justify-content: center; padding: clamp(24px, 3vw, 48px); }
 .journal-feature h3 { font-size: clamp(22px, 2.2vw, 36px); line-height: 1.1; }
 .journal-row {
